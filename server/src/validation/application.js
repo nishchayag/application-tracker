@@ -8,13 +8,22 @@ const httpUrl = z
     message: 'link must be a valid http(s) URL',
   });
 
+// Deadlines must be ISO-8601 with an explicit offset ("Z" or "+05:30"), so
+// the instant is unambiguous. A bare "2026-03-11T10:00" would otherwise be
+// read in the *server's* timezone (UTC on most hosts), silently shifting an
+// IST user's deadline by 5h30m.
+const isoDateTime = z
+  .string()
+  .datetime({ offset: true, message: 'deadline must be an ISO-8601 date-time with a timezone' })
+  .transform((value) => new Date(value));
+
 // Fields shared by create and update, as an object shape.
 const fields = {
   company: z.string().trim().min(1).max(100),
   role: z.string().trim().min(1).max(100),
   source: z.enum(SOURCES),
   status: z.enum(STATUSES),
-  deadline: z.coerce.date(),
+  deadline: isoDateTime,
   link: httpUrl,
   notes: z.string().max(1000),
 };

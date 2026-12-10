@@ -30,6 +30,24 @@ describe('POST /api/applications', () => {
     expect(res.body._id).toBeDefined();
   });
 
+  it('stores a deadline with an explicit offset as the same instant', async () => {
+    const res = await request(app)
+      .post('/api/applications')
+      .send(makeApp({ deadline: '2026-03-11T00:15:00+05:30' }));
+
+    expect(res.status).toBe(201);
+    expect(res.body.deadline).toBe('2026-03-10T18:45:00.000Z');
+  });
+
+  it('rejects a deadline without a timezone offset', async () => {
+    const res = await request(app)
+      .post('/api/applications')
+      .send(makeApp({ deadline: '2026-03-11T00:15' }));
+
+    expect(res.status).toBe(400);
+    expect(res.body.details[0].field).toBe('deadline');
+  });
+
   it('returns 400 with details when required fields are missing', async () => {
     const res = await request(app).post('/api/applications').send({});
 
