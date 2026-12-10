@@ -3,8 +3,8 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const app = require('./app');
 
-const PORT = process.env.PORT || 5000;
-const MONGODB_URI = process.env.MONGODB_URI;
+const PORT = Number(process.env.PORT) || 5000;
+const { MONGODB_URI } = process.env;
 
 async function start() {
   if (!MONGODB_URI) {
@@ -27,9 +27,30 @@ async function start() {
     process.exit(1);
   }
 
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`Server listening on port ${PORT}`);
   });
+
+  server.on('error', (err) => {
+    console.error('HTTP server error:', err.message); // e.g. EADDRINUSE
+    process.exit(1);
+  });
+
+  // Hosts like Render send SIGTERM on redeploy: finish in-flight requests,
+  // then close the DB connection before exiting.
+  const shutdown = (signal) => {
+    console.log(`${signal} received, shutting down`);
+    server.close(async () => {
+      await mongoose.connection.close();
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
-start();
+start().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
+});
