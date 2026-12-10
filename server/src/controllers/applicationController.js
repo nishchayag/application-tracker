@@ -15,7 +15,19 @@ const list = asyncHandler(async (req, res) => {
   if (status) filter.status = status;
   if (q) filter.company = { $regex: escapeRegex(q), $options: 'i' };
 
-  const applications = await Application.find(filter).sort(sort || '-createdAt');
+  const sortBy = sort || '-createdAt';
+  const applications = await Application.find(filter).sort(sortBy);
+
+  // MongoDB orders missing values as the lowest, so "deadline soonest" would
+  // list every no-deadline application first. Keep the database order but
+  // move those to the end for either deadline sort. (The list is unpaginated,
+  // so doing this in memory is fine.)
+  if (sortBy.endsWith('deadline')) {
+    const dated = applications.filter((a) => a.deadline);
+    const undated = applications.filter((a) => !a.deadline);
+    return res.json([...dated, ...undated]);
+  }
+
   res.json(applications);
 });
 

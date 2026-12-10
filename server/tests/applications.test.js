@@ -88,6 +88,16 @@ describe('GET /api/applications', () => {
     const companies = res.body.map((a) => a.company);
     expect(companies).toEqual(['Goldman', 'Amazon', 'Google']);
   });
+
+  it('puts applications without a deadline last for both deadline sorts', async () => {
+    await Application.create({ company: 'Netflix', role: 'SWE' });
+
+    const asc = await request(app).get('/api/applications?sort=deadline');
+    expect(asc.body.map((a) => a.company)).toEqual(['Goldman', 'Amazon', 'Google', 'Netflix']);
+
+    const desc = await request(app).get('/api/applications?sort=-deadline');
+    expect(desc.body.map((a) => a.company)).toEqual(['Google', 'Amazon', 'Goldman', 'Netflix']);
+  });
 });
 
 describe('GET /api/applications/:id', () => {
