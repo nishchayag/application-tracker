@@ -1,0 +1,129 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import * as api from '../api/applications'
+import { ToastProvider } from '../components/ToastProvider'
+import Dashboard from './Dashboard'
+
+vi.mock('../api/applications')
+
+const HOUR = 60 * 60 * 1000
+
+const APPLICATIONS = [
+  {
+    _id: 'a1',
+    company: 'Google',
+    role: 'SWE Intern',
+    source: 'LinkedIn',
+    status: 'Assessment',
+    deadline: new Date(Date.now() + 5 * HOUR).toISOString(),
+    link: 'https://careers.google.com/jobs/1',
+  },
+  {
+    _id: 'a2',
+    company: 'Amazon',
+    role: 'SDE Intern',
+    source: 'Superset',
+    status: 'Interview',
+    deadline: new Date(Date.now() - 24 * HOUR).toISOString(),
+  },
+  {
+    _id: 'a3',
+    company: 'Zomato',
+    role: 'Product Intern',
+    source: 'Referral',
+    status: 'Offer',
+  },
+]
+
+const STATS = {
+  total: 3,
+  active: 2,
+  dueSoon: 1,
+  overdue: 1,
+  byStatus: { Applied: 0, Assessment: 1, Interview: 1, Offer: 1, Rejected: 0, Ghosted: 0 },
+}
+
+const EMPTY_STATS = {
+  total: 0,
+  active: 0,
+  dueSoon: 0,
+  overdue: 0,
+  byStatus: { Applied: 0, Assessment: 0, Interview: 0, Offer: 0, Rejected: 0, Ghosted: 0 },
+}
+
+const renderDashboard = () =>
+  render(
+    <ToastProvider>
+      <Dashboard />
+    </ToastProvider>,
+  )
+
+beforeEach(() => {
+  vi.resetAllMocks()
+})
+
+describe('Dashboard', () => {
+  it('renders a row per application with status, deadline label and link', async () => {
+    api.list.mockResolvedValue(APPLICATIONS)
+    api.stats.mockResolvedValue(STATS)
+    renderDashboard()
+
+    const table = await screen.findByRole('table')
+    const rows = within(table).getAllByRole('row').slice(1) // skip header
+    expect(rows).toHaveLength(3)
+
+    const google = rows[0]
+    expect(within(google).getByText('Google')).toBeInTheDocument()
+    expect(within(google).getByRole('combobox', { name: /status for google/i })).toHaveValue(
+      'Assessment',
+    )
+    expect(within(google).getByText('Due soon')).toBeInTheDocument()
+    expect(within(google).getByText('in 5 hours')).toBeInTheDocument()
+    expect(within(google).getByRole('link', { name: /open job posting for google/i })).toHaveAttribute(
+      'href',
+      'https://careers.google.com/jobs/1',
+    )
+
+    expect(within(rows[1]).getByText('Overdue')).toBeInTheDocument()
+    expect(within(rows[2]).getByText('No deadline')).toBeInTheDocument()
+    expect(within(rows[2]).queryByText(/overdue|due soon/i)).not.toBeInTheDocument()
+
+    // Stats tiles
+    const summary = screen.getByRole('region', { name: 'Summary' })
+    expect(within(summary).getByText('Total').nextSibling).toHaveTextContent('3')
+    expect(within(summary).getByText('Overdue').nextSibling).toHaveTextContent('1')
+  })
+
+  it('shows the empty state when there are no applications', async () => {
+    api.list.mockResolvedValue([])
+    api.stats.mockResolvedValue(EMPTY_STATS)
+    renderDashboard()
+
+    expect(
+      await screen.findByText('No applications yet — add your first one'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+
+  it('shows the no-results state when filters match nothing', async () => {
+    api.list.mockResolvedValue([])
+    api.stats.mockResolvedValue(STATS)
+    renderDashboard()
+
+    expect(await screen.findByText('No applications match your filters')).toBeInTheDocument()
+  })
+
+  it('shows an error banner and retries', async () => {
+    api.list.mockRejectedValueOnce(new Error('Network down')).mockResolvedValue(APPLICATIONS)
+    api.stats.mockResolvedValue(STATS)
+    renderDashboard()
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Network down')
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Retry' }))
+    expect(await screen.findByRole('table')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
