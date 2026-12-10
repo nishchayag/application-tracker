@@ -12,6 +12,13 @@ async function start() {
     process.exit(1);
   }
 
+  if (process.env.NODE_ENV === 'production' && !process.env.CLIENT_ORIGIN) {
+    console.warn(
+      'CLIENT_ORIGIN is not set: only localhost origins are allowed by CORS, ' +
+        'so the deployed client will be blocked.',
+    );
+  }
+
   try {
     await mongoose.connect(MONGODB_URI);
     console.log('Connected to MongoDB');

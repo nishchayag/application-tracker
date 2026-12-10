@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const { corsOptions } = require('./config/cors');
 const errorHandler = require('./middleware/errorHandler');
 const applicationsRouter = require('./routes/applications');
 
@@ -12,7 +13,7 @@ const applicationsRouter = require('./routes/applications');
 function createApp() {
   const app = express();
 
-  app.use(cors());
+  app.use(cors(corsOptions()));
   app.use(express.json());
 
   app.get('/health', (req, res) => {
