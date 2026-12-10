@@ -17,3 +17,9 @@ describe('health check', () => {
     expect(typeof res.body.error).toBe('string');
   });
 });
+
+describe('behind a proxy', () => {
+  it('trusts X-Forwarded-* from the first proxy hop', () => {
+    expect(app.get('trust proxy')).toBe(1);
+  });
+});
