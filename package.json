@@ -5,6 +5,11 @@
   "description": "Internship/job application tracker for students applying across many portals.",
   "scripts": {
     "dev:server": "npm --prefix server run dev",
-    "dev:client": "npm --prefix client run dev"
+    "dev:client": "npm --prefix client run dev",
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "test": "npm --prefix server test && npm --prefix client test",
+    "lint": "npm --prefix server run lint && npm --prefix client run lint",
+    "build": "npm --prefix client run build",
+    "seed": "npm --prefix server run seed"
   }
 }
