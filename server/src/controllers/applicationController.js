@@ -28,7 +28,10 @@ const stats = asyncHandler(async (req, res) => {
     Application.countDocuments(),
     Application.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
     Application.countDocuments({ status: { $in: ACTIVE_STATUSES } }),
-    Application.countDocuments({ deadline: { $gte: now, $lte: in48h } }),
+    Application.countDocuments({
+      deadline: { $gte: now, $lte: in48h },
+      status: { $in: ACTIVE_STATUSES },
+    }),
     Application.countDocuments({
       deadline: { $lt: now },
       status: { $in: ACTIVE_STATUSES },

@@ -156,6 +156,8 @@ describe('GET /api/applications/stats', () => {
       { company: 'D', role: 'r', status: 'Rejected', deadline: new Date(now - 24 * HOUR) },
       // no deadline, terminal status
       { company: 'E', role: 'r', status: 'Offer' },
+      // not dueSoon: deadline within 48h but terminal status
+      { company: 'F', role: 'r', status: 'Ghosted', deadline: new Date(now + 2 * HOUR) },
     ]);
 
     const res = await request(app).get('/api/applications/stats');
@@ -163,7 +165,7 @@ describe('GET /api/applications/stats', () => {
 
     const { total, byStatus, active, dueSoon, overdue } = res.body;
 
-    expect(total).toBe(5);
+    expect(total).toBe(6);
 
     // byStatus includes every status, 0 when none.
     expect(byStatus).toEqual({
@@ -172,13 +174,14 @@ describe('GET /api/applications/stats', () => {
       Interview: 1,
       Offer: 1,
       Rejected: 1,
-      Ghosted: 0,
+      Ghosted: 1,
     });
 
     // active = Applied + Assessment + Interview
     expect(active).toBe(3);
 
-    // dueSoon = the Assessment within 24h (B is beyond 48h; C is in the past)
+    // dueSoon = the Assessment within 24h (B is beyond 48h; C is in the past;
+    // F is within 48h but Ghosted, a terminal status)
     expect(dueSoon).toBe(1);
 
     // overdue = the Interview in the past (D is Rejected, so excluded)
