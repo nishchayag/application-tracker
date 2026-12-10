@@ -42,15 +42,17 @@ const createSchema = z
   .strict();
 
 // Update: every field optional, unknown keys rejected, at least one field present.
+// The optional fields (deadline, link, notes) also accept null, meaning
+// "clear this value".
 const updateSchema = z
   .object({
     company: fields.company.optional(),
     role: fields.role.optional(),
     source: fields.source.optional(),
     status: fields.status.optional(),
-    deadline: fields.deadline.optional(),
-    link: fields.link.optional(),
-    notes: fields.notes.optional(),
+    deadline: fields.deadline.nullable().optional(),
+    link: fields.link.nullable().optional(),
+    notes: fields.notes.nullable().optional(),
   })
   .strict()
   .refine((obj) => Object.keys(obj).length > 0, {

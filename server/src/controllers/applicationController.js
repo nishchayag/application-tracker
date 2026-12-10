@@ -60,10 +60,19 @@ const create = asyncHandler(async (req, res) => {
 });
 
 // PATCH /api/applications/:id
+// A null value clears the field ($unset) rather than storing null, so the
+// optional-field validators never see null.
 const update = asyncHandler(async (req, res) => {
+  const $set = {};
+  const $unset = {};
+  for (const [key, value] of Object.entries(req.body)) {
+    if (value === null) $unset[key] = '';
+    else $set[key] = value;
+  }
+
   const application = await Application.findByIdAndUpdate(
     req.params.id,
-    req.body,
+    { $set, $unset },
     { new: true, runValidators: true },
   );
   if (!application) return notFound(res);

@@ -123,6 +123,33 @@ describe('PATCH /api/applications/:id', () => {
     expect(res.body.status).toBe('Offer');
   });
 
+  it('clears optional fields sent as null', async () => {
+    const created = await Application.create(
+      makeApp({
+        deadline: new Date(Date.now() + HOUR),
+        link: 'https://acme.dev/jobs/1',
+        notes: 'note',
+      }),
+    );
+    const res = await request(app)
+      .patch(`/api/applications/${created._id}`)
+      .send({ deadline: null, link: null, notes: null });
+
+    expect(res.status).toBe(200);
+    expect(res.body.deadline).toBeUndefined();
+    expect(res.body.link).toBeUndefined();
+    expect(res.body.notes).toBeUndefined();
+    expect(res.body.company).toBe('Acme');
+  });
+
+  it('rejects null for required fields', async () => {
+    const created = await Application.create(makeApp());
+    const res = await request(app)
+      .patch(`/api/applications/${created._id}`)
+      .send({ company: null });
+    expect(res.status).toBe(400);
+  });
+
   it('returns 400 for an empty body', async () => {
     const created = await Application.create(makeApp());
     const res = await request(app)
