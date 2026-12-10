@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const errorHandler = require('./middleware/errorHandler');
+const applicationsRouter = require('./routes/applications');
 
 /**
  * Builds and returns the Express application.
@@ -17,6 +18,8 @@ function createApp() {
   app.get('/health', (req, res) => {
     res.status(200).json({ status: 'ok' });
   });
+
+  app.use('/api/applications', applicationsRouter);
 
   // 404 handler for unknown routes: forward a 404 error to the error handler.
   app.use((req, res, next) => {

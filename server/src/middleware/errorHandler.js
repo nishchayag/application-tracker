@@ -11,6 +11,22 @@ function errorHandler(err, req, res, next) {
     return next(err);
   }
 
+  // Map Mongoose validation errors to a 400 with field-level details.
+  if (err.name === 'ValidationError' && err.errors) {
+    const details = Object.values(err.errors).map((e) => ({
+      field: e.path,
+      message: e.message,
+    }));
+    return res.status(400).json({ error: 'Validation failed', details });
+  }
+
+  // Map Mongoose cast errors (e.g. a bad type for a field) to a 400.
+  if (err.name === 'CastError') {
+    return res
+      .status(400)
+      .json({ error: `Invalid value for ${err.path}` });
+  }
+
   const statusCode = err.status || err.statusCode || 500;
   const message = err.message || 'Internal Server Error';
 

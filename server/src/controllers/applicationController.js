@@ -1,0 +1,77 @@
+const Application = require('../models/Application');
+const { STATUSES, ACTIVE_STATUSES } = require('../models/Application');
+const asyncHandler = require('../middleware/asyncHandler');
+
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const notFound = (res) =>
+  res.status(404).json({ error: 'Application not found' });
+
+// GET /api/applications
+const list = asyncHandler(async (req, res) => {
+  const { status, q, sort } = req.query;
+
+  const filter = {};
+  if (status) filter.status = status;
+  if (q) filter.company = { $regex: escapeRegex(q), $options: 'i' };
+
+  const applications = await Application.find(filter).sort(sort || '-createdAt');
+  res.json(applications);
+});
+
+// GET /api/applications/stats
+const stats = asyncHandler(async (req, res) => {
+  const now = new Date();
+  const in48h = new Date(now.getTime() + 48 * 60 * 60 * 1000);
+
+  const [total, grouped, active, dueSoon, overdue] = await Promise.all([
+    Application.countDocuments(),
+    Application.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+    Application.countDocuments({ status: { $in: ACTIVE_STATUSES } }),
+    Application.countDocuments({ deadline: { $gte: now, $lte: in48h } }),
+    Application.countDocuments({
+      deadline: { $lt: now },
+      status: { $in: ACTIVE_STATUSES },
+    }),
+  ]);
+
+  const byStatus = Object.fromEntries(STATUSES.map((s) => [s, 0]));
+  for (const row of grouped) {
+    if (row._id in byStatus) byStatus[row._id] = row.count;
+  }
+
+  res.json({ total, byStatus, active, dueSoon, overdue });
+});
+
+// GET /api/applications/:id
+const getOne = asyncHandler(async (req, res) => {
+  const application = await Application.findById(req.params.id);
+  if (!application) return notFound(res);
+  res.json(application);
+});
+
+// POST /api/applications
+const create = asyncHandler(async (req, res) => {
+  const application = await Application.create(req.body);
+  res.status(201).json(application);
+});
+
+// PATCH /api/applications/:id
+const update = asyncHandler(async (req, res) => {
+  const application = await Application.findByIdAndUpdate(
+    req.params.id,
+    req.body,
+    { new: true, runValidators: true },
+  );
+  if (!application) return notFound(res);
+  res.json(application);
+});
+
+// DELETE /api/applications/:id
+const remove = asyncHandler(async (req, res) => {
+  const application = await Application.findByIdAndDelete(req.params.id);
+  if (!application) return notFound(res);
+  res.status(204).end();
+});
+
+module.exports = { list, stats, getOne, create, update, remove };
