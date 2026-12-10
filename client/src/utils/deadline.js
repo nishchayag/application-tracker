@@ -47,36 +47,51 @@ export function formatDateTime(date) {
   }).format(d)
 }
 
-const RELATIVE_UNITS = [
-  ['year', 365 * 24 * 60 * 60 * 1000],
-  ['month', 30 * 24 * 60 * 60 * 1000],
-  ['week', 7 * 24 * 60 * 60 * 1000],
-  ['day', 24 * 60 * 60 * 1000],
-  ['hour', 60 * 60 * 1000],
-  ['minute', 60 * 1000],
+const MINUTE = 60 * 1000
+const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
+
+// Coarse units, used once a date is at least a week away.
+const LONG_UNITS = [
+  ['year', 365 * DAY],
+  ['month', 30 * DAY],
+  ['week', 7 * DAY],
 ]
 
+const startOfLocalDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+
 /**
- * Human relative time, e.g. "in 5h" style — "in 5 hours" / "2 days ago",
- * choosing the largest sensible unit. Uses Intl.RelativeTimeFormat so it is
- * localized automatically.
+ * Human relative time, e.g. "in 5 hours", "tomorrow", "2 days ago", using
+ * Intl.RelativeTimeFormat so it is localized automatically.
+ *
+ * - Under a minute: "now". Under a day: minutes / hours.
+ * - Under a week: whole *calendar* days in the user's timezone, so at 23:00 a
+ *   deadline at 01:00 the day after tomorrow reads "in 2 days", not "tomorrow"
+ *   (which 24h-block arithmetic would give).
+ * - Beyond that: weeks, months, years.
  */
 export function formatRelative(date) {
   if (!date) return ''
   const d = new Date(date)
   if (Number.isNaN(d.getTime())) return ''
 
-  const diff = d.getTime() - Date.now()
+  const now = new Date()
+  const diff = d.getTime() - now.getTime()
   const abs = Math.abs(diff)
   const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
 
-  for (const [unit, ms] of RELATIVE_UNITS) {
-    if (abs >= ms || unit === 'minute') {
-      const value = Math.round(diff / ms)
-      return rtf.format(value, unit)
-    }
+  if (abs < MINUTE) return rtf.format(0, 'second')
+  if (abs < HOUR) return rtf.format(Math.round(diff / MINUTE), 'minute')
+  if (abs < DAY) return rtf.format(Math.round(diff / HOUR), 'hour')
+
+  if (abs < 7 * DAY) {
+    // Math.round absorbs the ±1h a DST transition adds to a calendar day.
+    const days = Math.round((startOfLocalDay(d) - startOfLocalDay(now)) / DAY)
+    return rtf.format(days, 'day')
   }
-  return rtf.format(0, 'minute')
+
+  const [unit, ms] = LONG_UNITS.find(([, size]) => abs >= size)
+  return rtf.format(Math.round(diff / ms), unit)
 }
 
 const pad = (n) => String(n).padStart(2, '0')
