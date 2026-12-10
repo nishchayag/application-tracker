@@ -1,0 +1,187 @@
+const request = require('supertest');
+const app = require('../src/app');
+const Application = require('../src/models/Application');
+
+const HOUR = 60 * 60 * 1000;
+
+afterEach(async () => {
+  await Application.deleteMany({});
+});
+
+const makeApp = (overrides = {}) => ({
+  company: 'Acme',
+  role: 'SWE Intern',
+  ...overrides,
+});
+
+describe('POST /api/applications', () => {
+  it('creates an application and returns 201 with the doc', async () => {
+    const res = await request(app)
+      .post('/api/applications')
+      .send(makeApp({ source: 'LinkedIn' }));
+
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({
+      company: 'Acme',
+      role: 'SWE Intern',
+      source: 'LinkedIn',
+      status: 'Applied', // default
+    });
+    expect(res.body._id).toBeDefined();
+  });
+
+  it('returns 400 with details when required fields are missing', async () => {
+    const res = await request(app).post('/api/applications').send({});
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Validation failed');
+    expect(Array.isArray(res.body.details)).toBe(true);
+    const fields = res.body.details.map((d) => d.field);
+    expect(fields).toEqual(expect.arrayContaining(['company', 'role']));
+  });
+});
+
+describe('GET /api/applications', () => {
+  beforeEach(async () => {
+    await Application.create([
+      { company: 'Google', role: 'SWE', status: 'Applied', deadline: new Date(Date.now() + 3 * HOUR) },
+      { company: 'Goldman', role: 'Analyst', status: 'Interview', deadline: new Date(Date.now() + 1 * HOUR) },
+      { company: 'Amazon', role: 'SDE', status: 'Applied', deadline: new Date(Date.now() + 2 * HOUR) },
+    ]);
+  });
+
+  it('filters by status', async () => {
+    const res = await request(app).get('/api/applications?status=Interview');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].company).toBe('Goldman');
+  });
+
+  it('searches company case-insensitively with q', async () => {
+    const res = await request(app).get('/api/applications?q=go');
+    expect(res.status).toBe(200);
+    const companies = res.body.map((a) => a.company).sort();
+    expect(companies).toEqual(['Goldman', 'Google']);
+  });
+
+  it('sorts by deadline ascending', async () => {
+    const res = await request(app).get('/api/applications?sort=deadline');
+    expect(res.status).toBe(200);
+    const companies = res.body.map((a) => a.company);
+    expect(companies).toEqual(['Goldman', 'Amazon', 'Google']);
+  });
+});
+
+describe('GET /api/applications/:id', () => {
+  it('returns a single application', async () => {
+    const created = await Application.create(makeApp());
+    const res = await request(app).get(`/api/applications/${created._id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.company).toBe('Acme');
+  });
+
+  it('returns 404 for a missing (but valid) id', async () => {
+    const missingId = '5f9f1b9b9b9b9b9b9b9b9b9b';
+    const res = await request(app).get(`/api/applications/${missingId}`);
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBeDefined();
+  });
+
+  it('returns 400 for a malformed id', async () => {
+    const res = await request(app).get('/api/applications/not-an-id');
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBeDefined();
+  });
+});
+
+describe('PATCH /api/applications/:id', () => {
+  it('updates the status and returns the updated doc', async () => {
+    const created = await Application.create(makeApp());
+    const res = await request(app)
+      .patch(`/api/applications/${created._id}`)
+      .send({ status: 'Offer' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('Offer');
+  });
+
+  it('returns 400 for an empty body', async () => {
+    const created = await Application.create(makeApp());
+    const res = await request(app)
+      .patch(`/api/applications/${created._id}`)
+      .send({});
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Validation failed');
+  });
+
+  it('returns 404 when updating a missing id', async () => {
+    const missingId = '5f9f1b9b9b9b9b9b9b9b9b9b';
+    const res = await request(app)
+      .patch(`/api/applications/${missingId}`)
+      .send({ status: 'Offer' });
+    expect(res.status).toBe(404);
+  });
+});
+
+describe('DELETE /api/applications/:id', () => {
+  it('deletes an application (204), after which GET returns 404', async () => {
+    const created = await Application.create(makeApp());
+
+    const del = await request(app).delete(`/api/applications/${created._id}`);
+    expect(del.status).toBe(204);
+
+    const get = await request(app).get(`/api/applications/${created._id}`);
+    expect(get.status).toBe(404);
+  });
+
+  it('returns 404 when deleting a missing id', async () => {
+    const missingId = '5f9f1b9b9b9b9b9b9b9b9b9b';
+    const res = await request(app).delete(`/api/applications/${missingId}`);
+    expect(res.status).toBe(404);
+  });
+});
+
+describe('GET /api/applications/stats', () => {
+  it('reports totals, per-status counts, active, dueSoon and overdue', async () => {
+    const now = Date.now();
+    await Application.create([
+      // dueSoon: active status, deadline within 48h
+      { company: 'A', role: 'r', status: 'Assessment', deadline: new Date(now + 24 * HOUR) },
+      // not dueSoon: deadline beyond 48h
+      { company: 'B', role: 'r', status: 'Applied', deadline: new Date(now + 72 * HOUR) },
+      // overdue: active status, deadline in the past
+      { company: 'C', role: 'r', status: 'Interview', deadline: new Date(now - 24 * HOUR) },
+      // not overdue: past deadline but terminal status
+      { company: 'D', role: 'r', status: 'Rejected', deadline: new Date(now - 24 * HOUR) },
+      // no deadline, terminal status
+      { company: 'E', role: 'r', status: 'Offer' },
+    ]);
+
+    const res = await request(app).get('/api/applications/stats');
+    expect(res.status).toBe(200);
+
+    const { total, byStatus, active, dueSoon, overdue } = res.body;
+
+    expect(total).toBe(5);
+
+    // byStatus includes every status, 0 when none.
+    expect(byStatus).toEqual({
+      Applied: 1,
+      Assessment: 1,
+      Interview: 1,
+      Offer: 1,
+      Rejected: 1,
+      Ghosted: 0,
+    });
+
+    // active = Applied + Assessment + Interview
+    expect(active).toBe(3);
+
+    // dueSoon = the Assessment within 24h (B is beyond 48h; C is in the past)
+    expect(dueSoon).toBe(1);
+
+    // overdue = the Interview in the past (D is Rejected, so excluded)
+    expect(overdue).toBe(1);
+  });
+});
