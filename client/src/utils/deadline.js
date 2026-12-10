@@ -78,3 +78,32 @@ export function formatRelative(date) {
   }
   return rtf.format(0, 'minute')
 }
+
+const pad = (n) => String(n).padStart(2, '0')
+
+/**
+ * Converts a stored deadline (ISO string / Date) into the value a
+ * <input type="datetime-local"> expects, "YYYY-MM-DDTHH:mm", expressed in the
+ * user's local timezone. toISOString() can't be used here: it is always UTC.
+ */
+export function toDateTimeLocalValue(date) {
+  if (!date) return ''
+  const d = new Date(date)
+  if (Number.isNaN(d.getTime())) return ''
+  return (
+    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` +
+    `T${pad(d.getHours())}:${pad(d.getMinutes())}`
+  )
+}
+
+/**
+ * Converts a datetime-local value (local wall-clock time, no offset) into an
+ * absolute ISO-8601 UTC string for the API, or null when empty/invalid.
+ * Date-time strings without an offset are parsed as local time per the spec.
+ */
+export function fromDateTimeLocalValue(value) {
+  if (!value) return null
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return null
+  return d.toISOString()
+}
