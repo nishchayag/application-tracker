@@ -32,12 +32,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Delete', onConfi
         >
           Cancel
         </button>
-        <button
-          type="button"
-          onClick={handleConfirm}
-          disabled={busy}
-          className={DANGER_BUTTON}
-        >
+        <button type="button" onClick={handleConfirm} disabled={busy} className={DANGER_BUTTON}>
           {busy ? 'Deleting…' : confirmLabel}
         </button>
       </div>

@@ -34,7 +34,10 @@ function Panel({ icon, title, children }) {
 /** No applications exist at all. */
 export function EmptyState({ onAdd }) {
   return (
-    <Panel icon={<BriefcaseIcon className="h-6 w-6" />} title="No applications yet — add your first one">
+    <Panel
+      icon={<BriefcaseIcon className="h-6 w-6" />}
+      title="No applications yet — add your first one"
+    >
       <p className="mt-1 max-w-sm text-sm text-slate-500">
         Track every portal in one place: statuses, links and assessment deadlines.
       </p>

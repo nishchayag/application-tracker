@@ -31,7 +31,10 @@ describe('apiFetch', () => {
 
   it('throws the server error message, status and details', async () => {
     const details = [{ field: 'company', message: 'Required' }]
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(400, { error: 'Validation failed', details })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse(400, { error: 'Validation failed', details })),
+    )
 
     await expect(apiFetch('/x')).rejects.toMatchObject({
       message: 'Validation failed',

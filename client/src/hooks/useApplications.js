@@ -33,32 +33,26 @@ export function useApplications() {
   // Guards against out-of-order responses clobbering newer ones.
   const requestId = useRef(0)
 
-  const load = useCallback(
-    async ({ status, q, sort }) => {
-      const current = ++requestId.current
-      setLoading(true)
-      setError(null)
-      try {
-        const [listData, statsData] = await Promise.all([
-          api.list({ status, q, sort }),
-          api.stats(),
-        ])
-        if (current === requestId.current) {
-          setApplications(listData)
-          setStats(statsData)
-        }
-      } catch (err) {
-        if (current === requestId.current) {
-          setError(err)
-        }
-      } finally {
-        if (current === requestId.current) {
-          setLoading(false)
-        }
+  const load = useCallback(async ({ status, q, sort }) => {
+    const current = ++requestId.current
+    setLoading(true)
+    setError(null)
+    try {
+      const [listData, statsData] = await Promise.all([api.list({ status, q, sort }), api.stats()])
+      if (current === requestId.current) {
+        setApplications(listData)
+        setStats(statsData)
       }
-    },
-    [],
-  )
+    } catch (err) {
+      if (current === requestId.current) {
+        setError(err)
+      }
+    } finally {
+      if (current === requestId.current) {
+        setLoading(false)
+      }
+    }
+  }, [])
 
   // Refetch whenever an effective filter changes (debounced q).
   useEffect(() => {

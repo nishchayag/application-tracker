@@ -138,7 +138,11 @@ export function ApplicationList({ applications, onEdit, onDelete, onStatusChange
               <RowActions application={application} onEdit={onEdit} onDelete={onDelete} />
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <StatusSelect application={application} onChange={onStatusChange} disabled={pending} />
+              <StatusSelect
+                application={application}
+                onChange={onStatusChange}
+                disabled={pending}
+              />
               <span className="text-xs text-slate-500">via {application.source}</span>
             </div>
             <div className="mt-3">

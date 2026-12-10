@@ -9,14 +9,7 @@ export const SOURCES = [
   'Other',
 ]
 
-export const STATUSES = [
-  'Applied',
-  'Assessment',
-  'Interview',
-  'Offer',
-  'Rejected',
-  'Ghosted',
-]
+export const STATUSES = ['Applied', 'Assessment', 'Interview', 'Offer', 'Rejected', 'Ghosted']
 
 // A distinct color per status, as Tailwind utility classes for a pill badge.
 // Amber and red are deliberately avoided for in-flight statuses: they are

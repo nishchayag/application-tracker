@@ -80,10 +80,9 @@ describe('Dashboard', () => {
     )
     expect(within(google).getByText('Due soon')).toBeInTheDocument()
     expect(within(google).getByText('in 5 hours')).toBeInTheDocument()
-    expect(within(google).getByRole('link', { name: /open job posting for google/i })).toHaveAttribute(
-      'href',
-      'https://careers.google.com/jobs/1',
-    )
+    expect(
+      within(google).getByRole('link', { name: /open job posting for google/i }),
+    ).toHaveAttribute('href', 'https://careers.google.com/jobs/1')
 
     expect(within(rows[1]).getByText('Overdue')).toBeInTheDocument()
     expect(within(rows[2]).getByText('No deadline')).toBeInTheDocument()
@@ -100,9 +99,7 @@ describe('Dashboard', () => {
     api.stats.mockResolvedValue(EMPTY_STATS)
     renderDashboard()
 
-    expect(
-      await screen.findByText('No applications yet — add your first one'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('No applications yet — add your first one')).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 

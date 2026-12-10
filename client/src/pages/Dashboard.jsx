@@ -16,8 +16,18 @@ import { useNow } from '../hooks/useNow'
  * add/edit/delete dialogs, and turns mutation outcomes into toasts.
  */
 export default function Dashboard() {
-  const { applications, stats, loading, error, filters, setFilters, refresh, create, update, remove } =
-    useApplications()
+  const {
+    applications,
+    stats,
+    loading,
+    error,
+    filters,
+    setFilters,
+    refresh,
+    create,
+    update,
+    remove,
+  } = useApplications()
   const toast = useToast()
   useNow() // keep relative times and deadline highlighting fresh
 

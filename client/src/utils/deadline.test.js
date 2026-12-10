@@ -37,9 +37,12 @@ describe('getDeadlineState', () => {
     expect(getDeadlineState('not a date', 'Applied')).toBe('none')
   })
 
-  it.each(['Applied', 'Assessment', 'Interview'])('flags a past deadline as overdue for %s', (status) => {
-    expect(getDeadlineState(at(-1 * HOUR), status)).toBe('overdue')
-  })
+  it.each(['Applied', 'Assessment', 'Interview'])(
+    'flags a past deadline as overdue for %s',
+    (status) => {
+      expect(getDeadlineState(at(-1 * HOUR), status)).toBe('overdue')
+    },
+  )
 
   it.each(['Offer', 'Rejected', 'Ghosted'])('never flags a past deadline for %s', (status) => {
     expect(getDeadlineState(at(-1 * HOUR), status)).toBe('none')

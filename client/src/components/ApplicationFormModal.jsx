@@ -215,7 +215,12 @@ export function ApplicationFormModal({ application, onSubmit, onClose }) {
           )}
         </Field>
 
-        <Field id="link" label="Link" error={errors.link} hint="Optional. Job posting or portal URL.">
+        <Field
+          id="link"
+          label="Link"
+          error={errors.link}
+          hint="Optional. Job posting or portal URL."
+        >
           {(aria) => (
             <input
               {...aria}
