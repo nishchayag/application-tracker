@@ -1,15 +1,22 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
-const FOCUSABLE =
-  'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
+const FOCUSABLE = [
+  'a[href]',
+  'button:not([disabled])',
+  'textarea:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ')
 
 /**
  * Accessible modal dialog.
  *
  * - role="dialog" + aria-modal, labelled by its title.
  * - Rendered in a portal on document.body.
- * - Focus moves into the dialog on open and is restored to the opener on close.
+ * - Focus moves into the dialog on open (to a [data-autofocus] element if one
+ *   exists) and is restored to the opener on close.
  * - Focus is trapped (Tab / Shift+Tab cycle within the dialog).
  * - Escape or a backdrop click closes it; body scroll is locked while open.
  */
@@ -50,9 +57,13 @@ export function Modal({ title, onClose, children, labelledById = 'modal-title' }
     const { overflow } = document.body.style
     document.body.style.overflow = 'hidden'
 
-    // Focus the first focusable element (or the dialog itself).
+    // Focus the element marked data-autofocus, else the first focusable
+    // element, else the dialog itself.
+    const preferred = dialogRef.current?.querySelector('[data-autofocus]')
     const nodes = dialogRef.current?.querySelectorAll(FOCUSABLE)
-    if (nodes && nodes.length > 0) {
+    if (preferred) {
+      preferred.focus()
+    } else if (nodes && nodes.length > 0) {
       nodes[0].focus()
     } else {
       dialogRef.current?.focus()
