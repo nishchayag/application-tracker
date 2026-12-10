@@ -1,5 +1,6 @@
 import { getDeadlineState } from '../utils/deadline'
-import { DEADLINE_STYLES, DeadlineInfo } from './DeadlineInfo'
+import { DeadlineInfo } from './DeadlineInfo'
+import { DEADLINE_STYLES } from './deadlineStyles'
 import { ExternalLinkIcon, PencilIcon, TrashIcon } from './Icons'
 import { StatusSelect } from './StatusSelect'
 

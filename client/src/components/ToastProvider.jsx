@@ -1,15 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
-
-const ToastContext = createContext(null)
-
-/**
- * useToast() -> { success(msg), error(msg) }.
- */
-export function useToast() {
-  const ctx = useContext(ToastContext)
-  if (!ctx) throw new Error('useToast must be used within a ToastProvider')
-  return ctx
-}
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { ToastContext } from './toastContext'
 
 const TONE_STYLES = {
   success: 'bg-green-600',

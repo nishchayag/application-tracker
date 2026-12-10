@@ -62,6 +62,9 @@ export function useApplications() {
 
   // Refetch whenever an effective filter changes (debounced q).
   useEffect(() => {
+    // load() flips `loading` on before it fetches; that one extra render is
+    // intended, and all later updates happen asynchronously.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load({ status: filters.status, q: debouncedQ, sort: filters.sort })
   }, [load, filters.status, filters.sort, debouncedQ])
 
