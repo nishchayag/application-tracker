@@ -1,11 +1,7 @@
 const express = require('express');
 const controller = require('../controllers/applicationController');
 const { validate, validateObjectId } = require('../middleware/validate');
-const {
-  createSchema,
-  updateSchema,
-  listQuerySchema,
-} = require('../validation/application');
+const { createSchema, updateSchema, listQuerySchema } = require('../validation/application');
 
 const router = express.Router();
 

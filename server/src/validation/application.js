@@ -63,9 +63,7 @@ const updateSchema = z
 const listQuerySchema = z.object({
   status: z.enum(STATUSES).optional(),
   q: z.string().optional(),
-  sort: z
-    .enum(['deadline', '-deadline', 'createdAt', '-createdAt'])
-    .default('-createdAt'),
+  sort: z.enum(['deadline', '-deadline', 'createdAt', '-createdAt']).default('-createdAt'),
 });
 
 module.exports = { createSchema, updateSchema, listQuerySchema };

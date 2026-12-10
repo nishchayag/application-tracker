@@ -10,14 +10,7 @@ const SOURCES = [
   'Other',
 ];
 
-const STATUSES = [
-  'Applied',
-  'Assessment',
-  'Interview',
-  'Offer',
-  'Rejected',
-  'Ghosted',
-];
+const STATUSES = ['Applied', 'Assessment', 'Interview', 'Offer', 'Rejected', 'Ghosted'];
 
 // Statuses that count as an application still in flight.
 const ACTIVE_STATUSES = ['Applied', 'Assessment', 'Interview'];

@@ -62,9 +62,24 @@ describe('POST /api/applications', () => {
 describe('GET /api/applications', () => {
   beforeEach(async () => {
     await Application.create([
-      { company: 'Google', role: 'SWE', status: 'Applied', deadline: new Date(Date.now() + 3 * HOUR) },
-      { company: 'Goldman', role: 'Analyst', status: 'Interview', deadline: new Date(Date.now() + 1 * HOUR) },
-      { company: 'Amazon', role: 'SDE', status: 'Applied', deadline: new Date(Date.now() + 2 * HOUR) },
+      {
+        company: 'Google',
+        role: 'SWE',
+        status: 'Applied',
+        deadline: new Date(Date.now() + 3 * HOUR),
+      },
+      {
+        company: 'Goldman',
+        role: 'Analyst',
+        status: 'Interview',
+        deadline: new Date(Date.now() + 1 * HOUR),
+      },
+      {
+        company: 'Amazon',
+        role: 'SDE',
+        status: 'Applied',
+        deadline: new Date(Date.now() + 2 * HOUR),
+      },
     ]);
   });
 
@@ -162,9 +177,7 @@ describe('PATCH /api/applications/:id', () => {
 
   it('returns 400 for an empty body', async () => {
     const created = await Application.create(makeApp());
-    const res = await request(app)
-      .patch(`/api/applications/${created._id}`)
-      .send({});
+    const res = await request(app).patch(`/api/applications/${created._id}`).send({});
 
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('Validation failed');

@@ -4,8 +4,7 @@ const asyncHandler = require('../middleware/asyncHandler');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const notFound = (res) =>
-  res.status(404).json({ error: 'Application not found' });
+const notFound = (res) => res.status(404).json({ error: 'Application not found' });
 
 // GET /api/applications
 const list = asyncHandler(async (req, res) => {
