@@ -198,7 +198,7 @@ Per package: `npm run format` / `format:check` (Prettier), `npm run test:watch`
 
 ```bash
 npm run seed                       # seeds only if the collection is empty
-npm --prefix server run seed -- --reset   # deletes all applications, then seeds
+npm run seed -- --reset            # deletes all applications, then seeds
 ```
 
 The 8 samples cover every status, with one Assessment **due in 20 hours**
@@ -218,7 +218,7 @@ npm test
   sorts (no-deadline last), stats (due soon / overdue only count in-flight
   statuses), clearing fields with `null`, rejecting offset-less deadlines,
   CORS origins, and production error masking.
-- **Client (67 tests):** runs with `TZ=Asia/Kolkata` (set in `vite.config.js`)
+- **Client (68 tests):** runs with `TZ=Asia/Kolkata` (set in `vite.config.js`)
   so date logic is tested against a real, half-hour, non-UTC offset:
   `getDeadlineState` boundaries, relative formatting across IST midnight,
   datetime-local ⇄ UTC conversion, form validation and payload building, the
@@ -418,7 +418,8 @@ Content-Type: application/json
   for in-flight statuses so they stay reserved for deadline warnings.
 - **No-deadline items sort last** for both deadline sorts. MongoDB orders
   missing values first; the list is unpaginated, so a stable in-memory
-  partition is simpler than an aggregation pipeline.
+  partition is simpler than an aggregation pipeline. Ties are broken by `_id`
+  (insertion order): the seeded rows share one `createdAt`.
 - **Data fetching in one hook.** `useApplications` owns list + stats, filters,
   loading/error, a 300 ms search debounce, and a request counter that drops
   out-of-order responses. Mutations refetch both list and stats, so the
