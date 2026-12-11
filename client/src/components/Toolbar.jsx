@@ -27,6 +27,9 @@ export function Toolbar({ filters, onChange }) {
           onChange={set('q')}
           placeholder="Search by company…"
           autoComplete="off"
+          // The server rejects longer searches (400), which would replace the
+          // list with an error banner.
+          maxLength={100}
           className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-base text-slate-900 sm:text-sm shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 focus:outline-none"
         />
       </div>

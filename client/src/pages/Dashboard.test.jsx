@@ -231,3 +231,21 @@ describe('an application deleted elsewhere (404)', () => {
     expect(screen.getByText(/no longer exists/i)).toBeInTheDocument()
   })
 })
+
+describe('search length', () => {
+  it('never sends a search longer than the server accepts (100 characters)', async () => {
+    api.list.mockResolvedValue(APPLICATIONS)
+    api.stats.mockResolvedValue(STATS)
+    renderDashboard()
+    await screen.findByRole('table')
+
+    const search = screen.getByLabelText('Search by company')
+    await userEvent.click(search)
+    await userEvent.paste('x'.repeat(150))
+
+    expect(search.value).toHaveLength(100)
+    await waitFor(() =>
+      expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ q: 'x'.repeat(100) })),
+    )
+  })
+})
