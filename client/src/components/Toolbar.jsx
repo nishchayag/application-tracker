@@ -1,8 +1,10 @@
 import { SORT_OPTIONS, STATUSES } from '../constants/applications'
 import { SearchIcon } from './Icons'
 
+// Controls use 16px text on phones (sm:text-sm from 640px up): iOS Safari
+// zooms the whole page when focusing a control with a smaller font.
 const SELECT_CLASS =
-  'w-full rounded-lg border border-slate-300 bg-white py-2 pr-8 pl-3 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 focus:outline-none'
+  'w-full rounded-lg border border-slate-300 bg-white py-2 pr-8 pl-3 text-base text-slate-900 sm:text-sm shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 focus:outline-none'
 
 /**
  * Search / filter / sort controls. The search input updates immediately; the
@@ -25,7 +27,7 @@ export function Toolbar({ filters, onChange }) {
           onChange={set('q')}
           placeholder="Search by company…"
           autoComplete="off"
-          className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 focus:outline-none"
+          className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-base text-slate-900 sm:text-sm shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 focus:outline-none"
         />
       </div>
 

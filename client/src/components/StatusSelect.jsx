@@ -22,7 +22,7 @@ export function StatusSelect({ application, onChange, pendingStatus }) {
         aria-busy={saving}
         onChange={(e) => onChange(application, e.target.value)}
         aria-label={`Status for ${company} – ${role}`}
-        className={`cursor-pointer appearance-none rounded-full py-1 pr-7 pl-2.5 text-xs font-medium ring-1 ring-inset transition-opacity focus:ring-2 focus:ring-indigo-500 focus:outline-none disabled:cursor-wait disabled:opacity-60 ${style}`}
+        className={`cursor-pointer appearance-none rounded-full py-1 pr-7 pl-2.5 text-base font-medium sm:text-xs ring-1 ring-inset transition-opacity focus:ring-2 focus:ring-indigo-500 focus:outline-none disabled:cursor-wait disabled:opacity-60 ${style}`}
       >
         {STATUSES.map((s) => (
           <option key={s} value={s}>

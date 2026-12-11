@@ -11,8 +11,9 @@ import {
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './buttonStyles'
 import { Modal } from './Modal'
 
+// 16px text on phones (iOS Safari zooms in on focus below 16px), 14px from sm up.
 const INPUT_BASE =
-  'mt-1 block w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none'
+  'mt-1 block w-full rounded-lg border bg-white px-3 py-2 text-base text-slate-900 sm:text-sm shadow-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none'
 const inputClass = (hasError) =>
   `${INPUT_BASE} ${
     hasError
