@@ -55,17 +55,18 @@ export function useApplications() {
     }
   }, [])
 
+  // The filters currently in effect. refresh() reads this ref instead of
+  // closing over the filters, so a save that finishes *after* the user has
+  // changed a filter refetches with the new filters, not the old ones.
+  const activeQuery = useRef(null)
+
   // Refetch whenever an effective filter changes (debounced q).
   useEffect(() => {
-    // load() flips `loading` on before it fetches; that one extra render is
-    // intended, and all later updates happen asynchronously.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load({ status: filters.status, q: debouncedQ, sort: filters.sort })
+    activeQuery.current = { status: filters.status, q: debouncedQ, sort: filters.sort }
+    load(activeQuery.current)
   }, [load, filters.status, filters.sort, debouncedQ])
 
-  const refresh = useCallback(() => {
-    return load({ status: filters.status, q: debouncedQ, sort: filters.sort })
-  }, [load, filters.status, filters.sort, debouncedQ])
+  const refresh = useCallback(() => load(activeQuery.current), [load])
 
   const create = useCallback(
     async (data) => {

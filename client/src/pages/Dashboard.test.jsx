@@ -159,3 +159,33 @@ describe('quick status change', () => {
     await waitFor(() => expect(select).toBeEnabled())
   })
 })
+
+describe('filters vs in-flight saves', () => {
+  it('refetches with the current filters when a save finishes after a filter change', async () => {
+    api.list.mockImplementation(async ({ status } = {}) =>
+      status ? APPLICATIONS.filter((a) => a.status === status) : APPLICATIONS,
+    )
+    api.stats.mockResolvedValue(STATS)
+    let finishUpdate
+    api.update.mockImplementation(() => new Promise((resolve) => (finishUpdate = resolve)))
+    renderDashboard()
+
+    const table = await screen.findByRole('table')
+    // Start a status change on Google, then filter to Offer while it saves.
+    await userEvent.selectOptions(
+      within(table).getByRole('combobox', { name: /status for google/i }),
+      'Interview',
+    )
+    await userEvent.selectOptions(screen.getByLabelText('Filter by status'), 'Offer')
+    await waitFor(() =>
+      expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2),
+    )
+
+    finishUpdate({ ...APPLICATIONS[0], status: 'Interview' })
+    await waitFor(() => expect(api.list).toHaveBeenCalledTimes(3))
+
+    // The post-save refetch must use the filter the user can see.
+    expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'Offer' }))
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2) // header + Zomato
+  })
+})
