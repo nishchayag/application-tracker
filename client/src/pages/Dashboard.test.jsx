@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../api/applications'
@@ -109,6 +109,20 @@ describe('Dashboard', () => {
     renderDashboard()
 
     expect(await screen.findByText('No applications match your filters')).toBeInTheDocument()
+  })
+
+  it('sends a trimmed, debounced search term', async () => {
+    api.list.mockResolvedValue(APPLICATIONS)
+    api.stats.mockResolvedValue(STATS)
+    renderDashboard()
+    await screen.findByRole('table')
+
+    await userEvent.type(screen.getByLabelText('Search by company'), '  goo  ')
+    await waitFor(() =>
+      expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ q: 'goo' })),
+    )
+    // Initial load + one debounced search, not one request per keystroke.
+    expect(api.list).toHaveBeenCalledTimes(2)
   })
 
   it('shows an error banner and retries', async () => {

@@ -28,7 +28,8 @@ export function useApplications() {
   const [error, setError] = useState(null)
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
 
-  const debouncedQ = useDebouncedValue(filters.q, 300)
+  // Trimmed so typing a trailing space doesn't trigger another request.
+  const debouncedQ = useDebouncedValue(filters.q, 300).trim()
 
   // Guards against out-of-order responses clobbering newer ones.
   const requestId = useRef(0)
