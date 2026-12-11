@@ -61,7 +61,9 @@ const updateSchema = z
 // List query params. Permissive (unknown keys stripped); exercises validate("query").
 const listQuerySchema = z.object({
   status: z.enum(STATUSES).optional(),
-  q: z.string().optional(),
+  // Trimmed so " google " matches and whitespace-only means "no search";
+  // capped so a huge string can't become a huge regex.
+  q: z.string().trim().max(100).optional(),
   sort: z.enum(['deadline', '-deadline', 'createdAt', '-createdAt']).default('-createdAt'),
 });
 

@@ -110,6 +110,19 @@ describe('GET /api/applications', () => {
     expect(companies).toEqual(['Goldman', 'Google']);
   });
 
+  it('trims the search term and ignores a whitespace-only one', async () => {
+    const padded = await request(app).get('/api/applications?q=%20goo%20');
+    expect(padded.body.map((a) => a.company).sort()).toEqual(['Goldman', 'Google']);
+
+    const blank = await request(app).get('/api/applications?q=%20%20%20');
+    expect(blank.body).toHaveLength(3);
+  });
+
+  it('rejects an overly long search term', async () => {
+    const res = await request(app).get(`/api/applications?q=${'x'.repeat(101)}`);
+    expect(res.status).toBe(400);
+  });
+
   it('sorts by deadline ascending', async () => {
     const res = await request(app).get('/api/applications?sort=deadline');
     expect(res.status).toBe(200);
