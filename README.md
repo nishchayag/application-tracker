@@ -481,6 +481,21 @@ and Coffee Mode didn't apply to an already-approved plan. So the remaining
 UI, the client tests, the hardening pass and the documentation were completed
 with the **Claude Code CLI** directly.
 
-> **TODO (author):** add what you personally verified and changed, e.g.
-> which flows you tested by hand, which generated code you rewrote or
-> rejected, and anything you'd do differently.
+**What I did and verified myself**
+
+- **Read and verified most of the code** written in the Claude Code CLI
+  phase: the UI components, the client tests, and the hardening fixes to
+  the server and client.
+- **Tested every flow by hand, locally and on my phone:** adding, editing,
+  quick status changes and deleting applications; search, filtering and
+  sorting; the empty, no-results and error states; and the due-soon /
+  overdue highlighting.
+- **Deployed it myself:** set up the MongoDB Atlas cluster, database user and
+  network access; deployed the API on Render from the Blueprint and
+  configured its environment variables; deployed the client on Vercel with
+  `client` as the root directory and `VITE_API_URL` pointing at the API.
+- **Fixed the production CORS configuration:** the live site couldn't reach
+  the API until I corrected `CLIENT_ORIGIN` on Render to the exact Vercel
+  origin.
+- **Seeded the production database** with the sample data and pushed every
+  commit.
