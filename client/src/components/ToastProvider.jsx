@@ -38,8 +38,11 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={toast}>
       {children}
+      {/* Anchored on both sides on phones so a long message (e.g. a company
+          name with no spaces) wraps inside the screen instead of running off
+          the left edge; right-aligned and capped at max-w-sm from sm up. */}
       <div
-        className="pointer-events-none fixed bottom-4 right-4 z-[100] flex flex-col gap-2"
+        className="pointer-events-none fixed right-4 bottom-4 left-4 z-[100] flex flex-col items-end gap-2 sm:left-auto"
         aria-live="polite"
         aria-atomic="true"
       >
@@ -47,14 +50,14 @@ export function ToastProvider({ children }) {
           <div
             key={t.id}
             role="status"
-            className={`pointer-events-auto flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-white shadow-lg ${TONE_STYLES[t.tone]}`}
+            className={`pointer-events-auto flex max-w-sm items-center gap-3 rounded-lg px-4 py-3 text-sm text-white shadow-lg ${TONE_STYLES[t.tone]}`}
           >
-            <span>{t.message}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{t.message}</span>
             <button
               type="button"
               onClick={() => dismiss(t.id)}
               aria-label="Dismiss notification"
-              className="text-white/80 hover:text-white"
+              className="shrink-0 text-white/80 hover:text-white"
             >
               <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path d="M6.28 6.28a.75.75 0 011.06 0L10 8.94l2.66-2.66a.75.75 0 111.06 1.06L11.06 10l2.66 2.66a.75.75 0 11-1.06 1.06L10 11.06l-2.66 2.66a.75.75 0 01-1.06-1.06L8.94 10 6.28 7.34a.75.75 0 010-1.06z" />
