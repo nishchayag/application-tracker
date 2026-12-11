@@ -81,8 +81,12 @@ export function formatRelative(date) {
   const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
 
   if (abs < MINUTE) return rtf.format(0, 'second')
-  if (abs < HOUR) return rtf.format(Math.round(diff / MINUTE), 'minute')
-  if (abs < DAY) return rtf.format(Math.round(diff / HOUR), 'hour')
+  // Pick the unit from the *rounded* value, so 59m40s reads "in 1 hour"
+  // rather than "in 60 minutes", and 23h40m moves on to calendar days.
+  const minutes = Math.round(diff / MINUTE)
+  if (Math.abs(minutes) < 60) return rtf.format(minutes, 'minute')
+  const hours = Math.round(diff / HOUR)
+  if (Math.abs(hours) < 24) return rtf.format(hours, 'hour')
 
   if (abs < 7 * DAY) {
     // Math.round absorbs the ±1h a DST transition adds to a calendar day.

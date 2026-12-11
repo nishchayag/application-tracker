@@ -79,6 +79,14 @@ describe('formatRelative', () => {
     expect(formatRelative(at(-2 * 24 * HOUR))).toBe('2 days ago')
   })
 
+  it('never says "in 60 minutes" or "in 24 hours" when rounding up', () => {
+    const at = (ms) => formatRelative(new Date(NOW.getTime() + ms))
+    expect(at(59 * 60e3 + 40e3)).toBe('in 1 hour')
+    expect(at(-(59 * 60e3 + 40e3))).toBe('1 hour ago')
+    // NOW is 23:00 IST, so 23h40m later is the next calendar day.
+    expect(at(23 * 3600e3 + 40 * 60e3)).toBe('tomorrow')
+  })
+
   it('says "now" for the current moment', () => {
     expect(formatRelative(at(10_000))).toBe('now')
   })
