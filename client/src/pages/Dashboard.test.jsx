@@ -138,3 +138,24 @@ describe('Dashboard', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
+
+describe('quick status change', () => {
+  it('keeps showing the chosen status while the update is saving', async () => {
+    api.list.mockResolvedValue(APPLICATIONS)
+    api.stats.mockResolvedValue(STATS)
+    let finishUpdate
+    api.update.mockImplementation(() => new Promise((resolve) => (finishUpdate = resolve)))
+    renderDashboard()
+
+    const table = await screen.findByRole('table')
+    const select = within(table).getByRole('combobox', { name: /status for google/i })
+    await userEvent.selectOptions(select, 'Interview')
+
+    expect(api.update).toHaveBeenCalledWith('a1', { status: 'Interview' })
+    expect(select).toHaveValue('Interview') // not snapped back to "Assessment"
+    expect(select).toBeDisabled()
+
+    finishUpdate({ ...APPLICATIONS[0], status: 'Interview' })
+    await waitFor(() => expect(select).toBeEnabled())
+  })
+})

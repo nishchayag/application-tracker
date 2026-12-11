@@ -34,7 +34,10 @@ export default function Dashboard() {
   // null = closed; { application: null } = create; { application } = edit.
   const [formState, setFormState] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
-  const [pendingIds, setPendingIds] = useState(() => new Set())
+  // Status changes in flight: application id -> the status being saved. The
+  // row shows that value (disabled) until the server confirms, instead of
+  // snapping back to the old status.
+  const [pendingStatuses, setPendingStatuses] = useState(() => new Map())
 
   const openCreate = () => setFormState({ application: null })
   const closeForm = () => setFormState(null)
@@ -60,15 +63,15 @@ export default function Dashboard() {
   const handleStatusChange = useCallback(
     async (application, status) => {
       const { _id: id } = application
-      setPendingIds((prev) => new Set(prev).add(id))
+      setPendingStatuses((prev) => new Map(prev).set(id, status))
       try {
         await update(id, { status })
         toast.success(`${application.company} moved to ${status}`)
       } catch (err) {
         toast.error(`Couldn’t update status: ${err.message}`)
       } finally {
-        setPendingIds((prev) => {
-          const next = new Set(prev)
+        setPendingStatuses((prev) => {
+          const next = new Map(prev)
           next.delete(id)
           return next
         })
@@ -110,7 +113,7 @@ export default function Dashboard() {
           onEdit={(application) => setFormState({ application })}
           onDelete={setDeleteTarget}
           onStatusChange={handleStatusChange}
-          pendingIds={pendingIds}
+          pendingStatuses={pendingStatuses}
         />
       </div>
     )

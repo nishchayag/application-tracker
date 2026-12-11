@@ -54,11 +54,17 @@ function RowActions({ application, onEdit, onDelete }) {
  * Rows with an overdue / due-soon deadline get a tinted background on top of
  * the labelled deadline cell.
  */
-export function ApplicationList({ applications, onEdit, onDelete, onStatusChange, pendingIds }) {
+export function ApplicationList({
+  applications,
+  onEdit,
+  onDelete,
+  onStatusChange,
+  pendingStatuses,
+}) {
   const rows = applications.map((application) => ({
     application,
     highlight: DEADLINE_STYLES[getDeadlineState(application.deadline, application.status)],
-    pending: pendingIds.has(application._id),
+    pendingStatus: pendingStatuses.get(application._id),
   }))
 
   return (
@@ -89,7 +95,7 @@ export function ApplicationList({ applications, onEdit, onDelete, onStatusChange
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {rows.map(({ application, highlight, pending }) => (
+            {rows.map(({ application, highlight, pendingStatus }) => (
               <tr key={application._id} className={highlight ? highlight.row : undefined}>
                 <td className="px-4 py-3 align-top">
                   <div className="flex items-center gap-1.5">
@@ -103,7 +109,7 @@ export function ApplicationList({ applications, onEdit, onDelete, onStatusChange
                   <StatusSelect
                     application={application}
                     onChange={onStatusChange}
-                    disabled={pending}
+                    pendingStatus={pendingStatus}
                   />
                 </td>
                 <td className="px-4 py-3 align-top">
@@ -120,7 +126,7 @@ export function ApplicationList({ applications, onEdit, onDelete, onStatusChange
 
       {/* Mobile: cards */}
       <ul className="flex flex-col gap-3 md:hidden">
-        {rows.map(({ application, highlight, pending }) => (
+        {rows.map(({ application, highlight, pendingStatus }) => (
           <li
             key={application._id}
             className={`rounded-xl border border-l-4 border-slate-200 p-4 shadow-sm ${
@@ -141,7 +147,7 @@ export function ApplicationList({ applications, onEdit, onDelete, onStatusChange
               <StatusSelect
                 application={application}
                 onChange={onStatusChange}
-                disabled={pending}
+                pendingStatus={pendingStatus}
               />
               <span className="text-xs text-slate-500">via {application.source}</span>
             </div>
