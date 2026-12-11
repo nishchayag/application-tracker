@@ -39,7 +39,12 @@ export function Modal({ title, onClose, children, labelledById = 'modal-title' }
         }
         const first = nodes[0]
         const last = nodes[nodes.length - 1]
-        if (e.shiftKey && document.activeElement === first) {
+        // Clicking non-interactive content (e.g. the title) focuses the dialog
+        // container itself (tabIndex -1). Treat that like being on the first
+        // control, or Shift+Tab would move focus to the page behind.
+        const active = document.activeElement
+        const atStart = active === first || active === dialogRef.current
+        if (e.shiftKey && atStart) {
           e.preventDefault()
           last.focus()
         } else if (!e.shiftKey && document.activeElement === last) {
