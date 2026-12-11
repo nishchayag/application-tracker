@@ -111,7 +111,7 @@ describe('GET /api/applications', () => {
   });
 
   it('trims the search term and ignores a whitespace-only one', async () => {
-    const padded = await request(app).get('/api/applications?q=%20goo%20');
+    const padded = await request(app).get('/api/applications?q=%20go%20');
     expect(padded.body.map((a) => a.company).sort()).toEqual(['Goldman', 'Google']);
 
     const blank = await request(app).get('/api/applications?q=%20%20%20');
