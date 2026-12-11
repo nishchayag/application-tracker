@@ -69,8 +69,11 @@ export function ApplicationList({
 
   return (
     <>
-      {/* Desktop: table */}
-      <div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm md:block">
+      {/* Desktop: table. A long unbroken company name may break anywhere, but the
+          column keeps a minimum width so normal names stay whole; the container
+          scrolls rather than clips, so row actions can never be pushed out of
+          reach. */}
+      <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm md:block">
         <table className="min-w-full divide-y divide-slate-200">
           <thead className="bg-slate-50">
             <tr className="text-left text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -97,13 +100,17 @@ export function ApplicationList({
           <tbody className="divide-y divide-slate-100">
             {rows.map(({ application, highlight, pendingStatus }) => (
               <tr key={application._id} className={highlight ? highlight.row : undefined}>
-                <td className="px-4 py-3 align-top">
+                <td className="min-w-40 px-4 py-3 align-top">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-medium text-slate-900">{application.company}</span>
+                    <span className="font-medium [overflow-wrap:anywhere] text-slate-900">
+                      {application.company}
+                    </span>
                     <PostingLink application={application} />
                   </div>
                 </td>
-                <td className="px-4 py-3 align-top text-sm text-slate-700">{application.role}</td>
+                <td className="px-4 py-3 align-top text-sm break-words text-slate-700">
+                  {application.role}
+                </td>
                 <td className="px-4 py-3 align-top text-sm text-slate-600">{application.source}</td>
                 <td className="px-4 py-3 align-top">
                   <StatusSelect
