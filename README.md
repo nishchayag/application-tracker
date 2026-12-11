@@ -213,12 +213,12 @@ passed, so it can't wipe real data by accident.
 npm test
 ```
 
-- **Server (31 tests):** every endpoint through Supertest against an
+- **Server (32 tests):** every endpoint through Supertest against an
   in-memory MongoDB: CRUD, 400/404 paths, filtering, search, both deadline
   sorts (no-deadline last), stats (due soon / overdue only count in-flight
   statuses), clearing fields with `null`, rejecting offset-less deadlines,
   CORS origins, and production error masking.
-- **Client (62 tests):** runs with `TZ=Asia/Kolkata` (set in `vite.config.js`)
+- **Client (67 tests):** runs with `TZ=Asia/Kolkata` (set in `vite.config.js`)
   so date logic is tested against a real, half-hour, non-UTC offset:
   `getDeadlineState` boundaries, relative formatting across IST midnight,
   datetime-local ⇄ UTC conversion, form validation and payload building, the
