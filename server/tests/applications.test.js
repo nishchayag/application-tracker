@@ -48,6 +48,19 @@ describe('POST /api/applications', () => {
     expect(res.body.details[0].field).toBe('deadline');
   });
 
+  it('accepts http(s) links in any scheme casing and rejects other schemes', async () => {
+    const ok = await request(app)
+      .post('/api/applications')
+      .send(makeApp({ link: 'HTTPS://jobs.example.com/1' }));
+    expect(ok.status).toBe(201);
+
+    for (const link of ['javascript:alert(1)', 'ftp://example.com/job', 'not a url']) {
+      const bad = await request(app).post('/api/applications').send(makeApp({ link }));
+      expect(bad.status).toBe(400);
+      expect(bad.body.details[0].field).toBe('link');
+    }
+  });
+
   it('returns 400 with details when required fields are missing', async () => {
     const res = await request(app).post('/api/applications').send({});
 

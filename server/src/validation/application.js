@@ -1,12 +1,11 @@
 const { z } = require('zod');
-const { STATUSES, SOURCES } = require('../models/Application');
+const { STATUSES, SOURCES, isHttpUrl } = require('../models/Application');
 
-const httpUrl = z
-  .string()
-  .url()
-  .refine((v) => v.startsWith('http://') || v.startsWith('https://'), {
-    message: 'link must be a valid http(s) URL',
-  });
+// Same check as the Mongoose model and the client form, so all three layers
+// agree on what a valid link is.
+const httpUrl = z.string().trim().refine(isHttpUrl, {
+  message: 'link must be a valid http(s) URL',
+});
 
 // Deadlines must be ISO-8601 with an explicit offset ("Z" or "+05:30"), so
 // the instant is unambiguous. A bare "2026-03-11T10:00" would otherwise be

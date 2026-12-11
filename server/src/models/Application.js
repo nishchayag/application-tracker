@@ -15,6 +15,8 @@ const STATUSES = ['Applied', 'Assessment', 'Interview', 'Offer', 'Rejected', 'Gh
 // Statuses that count as an application still in flight.
 const ACTIVE_STATUSES = ['Applied', 'Assessment', 'Interview'];
 
+// True for absolute http(s) URLs. Parsing with URL (rather than checking the
+// string prefix) accepts any scheme casing and rejects javascript:, data:, etc.
 const isHttpUrl = (value) => {
   try {
     const url = new URL(value);
@@ -75,3 +77,4 @@ module.exports = Application;
 module.exports.SOURCES = SOURCES;
 module.exports.STATUSES = STATUSES;
 module.exports.ACTIVE_STATUSES = ACTIVE_STATUSES;
+module.exports.isHttpUrl = isHttpUrl;
