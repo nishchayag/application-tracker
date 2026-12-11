@@ -100,8 +100,9 @@ export default function Dashboard() {
     content = <ListSkeleton />
   } else if (stats?.total === 0) {
     content = <EmptyState onAdd={openCreate} />
-  } else if (applications.length === 0 && !loading) {
-    content = <NoResults onClear={clearFilters} />
+  } else if (applications.length === 0) {
+    // Empty while a new filter is loading: show placeholders, not a bare table.
+    content = loading ? <ListSkeleton /> : <NoResults onClear={clearFilters} />
   } else {
     content = (
       <div
