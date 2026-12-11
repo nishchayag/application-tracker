@@ -15,7 +15,13 @@ const list = asyncHandler(async (req, res) => {
   if (q) filter.company = { $regex: escapeRegex(q), $options: 'i' };
 
   const sortBy = sort || '-createdAt';
-  const applications = await Application.find(filter).sort(sortBy);
+  // Break ties by _id in the same direction. ObjectIds increase in insertion
+  // order, and ties are real: insertMany (the seed script) gives every
+  // document the same createdAt, and two applications can share a deadline.
+  // Without this, "newest" and "oldest" could list ties in the same order,
+  // and MongoDB doesn't promise a stable order for ties at all.
+  const tieBreak = sortBy.startsWith('-') ? '-_id' : '_id';
+  const applications = await Application.find(filter).sort(`${sortBy} ${tieBreak}`);
 
   // MongoDB orders missing values as the lowest, so "deadline soonest" would
   // list every no-deadline application first. Keep the database order but

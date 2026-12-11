@@ -139,6 +139,19 @@ describe('GET /api/applications', () => {
     const desc = await request(app).get('/api/applications?sort=-deadline');
     expect(desc.body.map((a) => a.company)).toEqual(['Google', 'Amazon', 'Goldman', 'Netflix']);
   });
+
+  it('breaks createdAt ties by insertion order, so newest and oldest differ', async () => {
+    // insertMany (used by the seed script) gives every document the same
+    // createdAt; without a tie-breaker both sorts return the same order.
+    await Application.deleteMany({});
+    await Application.insertMany(['A', 'B', 'C'].map((company) => makeApp({ company })));
+
+    const newest = await request(app).get('/api/applications?sort=-createdAt');
+    expect(newest.body.map((a) => a.company)).toEqual(['C', 'B', 'A']);
+
+    const oldest = await request(app).get('/api/applications?sort=createdAt');
+    expect(oldest.body.map((a) => a.company)).toEqual(['A', 'B', 'C']);
+  });
 });
 
 describe('GET /api/applications/:id', () => {
