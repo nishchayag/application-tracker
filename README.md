@@ -218,7 +218,7 @@ npm test
   sorts (no-deadline last), stats (due soon / overdue only count in-flight
   statuses), clearing fields with `null`, rejecting offset-less deadlines,
   CORS origins, and production error masking.
-- **Client (56 tests):** runs with `TZ=Asia/Kolkata` (set in `vite.config.js`)
+- **Client (58 tests):** runs with `TZ=Asia/Kolkata` (set in `vite.config.js`)
   so date logic is tested against a real, half-hour, non-UTC offset:
   `getDeadlineState` boundaries, relative formatting across IST midnight,
   datetime-local ⇄ UTC conversion, form validation and payload building, the
