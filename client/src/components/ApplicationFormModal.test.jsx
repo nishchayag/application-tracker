@@ -28,6 +28,13 @@ describe('ApplicationFormModal', () => {
     expect(company).toHaveFocus() // first invalid field
   })
 
+  it('marks company and role as required for assistive tech', () => {
+    setup()
+    expect(screen.getByLabelText(/company/i)).toHaveAttribute('aria-required', 'true')
+    expect(screen.getByLabelText(/role/i)).toHaveAttribute('aria-required', 'true')
+    expect(screen.getByLabelText(/link/i)).not.toHaveAttribute('aria-required')
+  })
+
   it('clears a field error once the user edits that field', async () => {
     const { user } = setup()
     await user.click(screen.getByRole('button', { name: 'Add application' }))

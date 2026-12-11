@@ -39,7 +39,13 @@ function Field({ id, label, required, error, hint, children }) {
           </span>
         )}
       </label>
-      {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy })}
+      {children({
+        id,
+        // The visual asterisk is aria-hidden, so announce "required" here.
+        'aria-required': required || undefined,
+        'aria-invalid': error ? true : undefined,
+        'aria-describedby': describedBy,
+      })}
       {error ? (
         <p id={`${id}-error`} className="mt-1 text-xs text-red-600">
           {error}
