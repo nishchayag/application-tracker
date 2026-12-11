@@ -86,6 +86,22 @@ describe('ApplicationFormModal', () => {
     resolve()
   })
 
+  it('blocks a half-filled deadline instead of silently dropping it', async () => {
+    const { user, onSubmit } = setup()
+    await user.type(screen.getByLabelText(/company/i), 'Acme')
+    await user.type(screen.getByLabelText(/role/i), 'SWE')
+    // jsdom can't type into datetime-local segments; simulate what Chrome
+    // reports for "date entered, time missing": value "" with badInput.
+    Object.defineProperty(screen.getByLabelText(/deadline/i), 'validity', {
+      value: { badInput: true },
+    })
+    await user.click(screen.getByRole('button', { name: 'Add application' }))
+
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByText(/both a date and a time/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/deadline/i)).toHaveFocus()
+  })
+
   it('closes on Escape', async () => {
     const { user, onClose } = setup()
     await user.keyboard('{Escape}')

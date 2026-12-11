@@ -92,6 +92,14 @@ export function ApplicationFormModal({ application, onSubmit, onClose }) {
     setFormError('')
 
     const clientErrors = validateApplication(values)
+    // A half-filled datetime-local (date but no time) reports value "", which
+    // looks exactly like "no deadline"; only validity.badInput tells them
+    // apart. Without this check the deadline would be silently dropped (on
+    // create) or deleted (on edit).
+    const deadlineInput = formRef.current?.elements.namedItem('deadline')
+    if (deadlineInput?.validity?.badInput) {
+      clientErrors.deadline = 'Enter both a date and a time, or clear the field'
+    }
     if (Object.keys(clientErrors).length > 0) {
       setErrors(clientErrors)
       focusFirstError(clientErrors)
