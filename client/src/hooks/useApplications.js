@@ -79,7 +79,16 @@ export function useApplications() {
 
   const update = useCallback(
     async (id, data) => {
-      const updated = await api.update(id, data)
+      let updated
+      try {
+        updated = await api.update(id, data)
+      } catch (err) {
+        if (err.status !== 404) throw err
+        // Deleted elsewhere (another tab or device): drop the stale row and
+        // say so, rather than a bare "Application not found" on every retry.
+        await refresh()
+        throw Object.assign(new Error('This application no longer exists'), { status: 404 })
+      }
       await refresh()
       return updated
     },
@@ -88,7 +97,12 @@ export function useApplications() {
 
   const remove = useCallback(
     async (id) => {
-      await api.remove(id)
+      try {
+        await api.remove(id)
+      } catch (err) {
+        // A 404 means it's already gone, which is what the user asked for.
+        if (err.status !== 404) throw err
+      }
       await refresh()
     },
     [refresh],

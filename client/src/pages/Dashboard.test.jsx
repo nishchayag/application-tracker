@@ -189,3 +189,45 @@ describe('filters vs in-flight saves', () => {
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2) // header + Zomato
   })
 })
+
+describe('an application deleted elsewhere (404)', () => {
+  const notFound = () => Object.assign(new Error('Application not found'), { status: 404 })
+  const WITHOUT_GOOGLE = APPLICATIONS.slice(1)
+
+  beforeEach(() => {
+    // First load shows Google; any later refetch reflects that it's gone.
+    api.list.mockResolvedValueOnce(APPLICATIONS).mockResolvedValue(WITHOUT_GOOGLE)
+    api.stats.mockResolvedValue(STATS)
+  })
+
+  it('treats deleting it as done and drops the stale row', async () => {
+    api.remove.mockRejectedValue(notFound())
+    renderDashboard()
+
+    const table = await screen.findByRole('table')
+    await userEvent.click(within(table).getByRole('button', { name: /^Delete Google/ }))
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }),
+    )
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(within(screen.getByRole('table')).queryByText('Google')).not.toBeInTheDocument()
+    expect(screen.queryByText(/couldn’t delete/i)).not.toBeInTheDocument()
+  })
+
+  it('drops the stale row and explains why when a status change hits a 404', async () => {
+    api.update.mockRejectedValue(notFound())
+    renderDashboard()
+
+    const table = await screen.findByRole('table')
+    await userEvent.selectOptions(
+      within(table).getByRole('combobox', { name: /status for google/i }),
+      'Interview',
+    )
+
+    await waitFor(() =>
+      expect(within(screen.getByRole('table')).queryByText('Google')).not.toBeInTheDocument(),
+    )
+    expect(screen.getByText(/no longer exists/i)).toBeInTheDocument()
+  })
+})
