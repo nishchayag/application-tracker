@@ -213,12 +213,12 @@ passed, so it can't wipe real data by accident.
 npm test
 ```
 
-- **Server (28 tests):** every endpoint through Supertest against an
+- **Server (31 tests):** every endpoint through Supertest against an
   in-memory MongoDB: CRUD, 400/404 paths, filtering, search, both deadline
   sorts (no-deadline last), stats (due soon / overdue only count in-flight
   statuses), clearing fields with `null`, rejecting offset-less deadlines,
   CORS origins, and production error masking.
-- **Client (53 tests):** runs with `TZ=Asia/Kolkata` (set in `vite.config.js`)
+- **Client (56 tests):** runs with `TZ=Asia/Kolkata` (set in `vite.config.js`)
   so date logic is tested against a real, half-hour, non-UTC offset:
   `getDeadlineState` boundaries, relative formatting across IST midnight,
   datetime-local ⇄ UTC conversion, form validation and payload building, the
@@ -241,7 +241,7 @@ shape `{ "error": string, "details"?: [{ "field", "message" }] }`.
 | `source`    | enum                    | `LinkedIn`, `Internshala`, `Superset`, `Naukri`, `Company site`, `Referral`, `Other` (default) |
 | `status`    | enum                    | `Applied` (default), `Assessment`, `Interview`, `Offer`, `Rejected`, `Ghosted`          |
 | `deadline`  | ISO-8601 string         | optional; **must include a timezone offset** (`Z` or `+05:30`); stored as UTC          |
-| `link`      | string                  | optional; must be an `http(s)` URL                                                      |
+| `link`      | string                  | optional; must be an absolute `http(s)` URL (`javascript:` etc. rejected)              |
 | `notes`     | string                  | optional; ≤ 1000 chars                                                                  |
 | `createdAt` | ISO-8601 string         | set by the server                                                                       |
 | `updatedAt` | ISO-8601 string         | set by the server                                                                       |
@@ -264,7 +264,7 @@ Query parameters (all optional):
 | Param    | Values                                                    | Default      |
 | -------- | --------------------------------------------------------- | ------------ |
 | `status` | one of the status enum values                             | all          |
-| `q`      | case-insensitive substring of `company` (regex-escaped)   | none         |
+| `q`      | case-insensitive substring of `company`; trimmed, ≤ 100 chars, regex-escaped | none |
 | `sort`   | `-createdAt`, `createdAt`, `deadline`, `-deadline`        | `-createdAt` |
 
 ```http
