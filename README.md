@@ -9,7 +9,11 @@ online-assessment deadlines are easy to miss. App Tracker puts every
 application, its current status and its next deadline in one place, and makes
 what's **due soon** or **overdue** impossible to overlook.
 
-> **Live demo:** _coming soon_ (`https://<your-app>.vercel.app`)
+> **Live demo:** https://application-tracker-mauve-tau.vercel.app
+> · API: https://app-tracker-api-n2wc.onrender.com/health
+>
+> The API runs on Render's free tier and sleeps when idle, so the first load
+> can take up to a minute.
 
 ---
 
