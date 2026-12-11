@@ -21,7 +21,9 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Delete', onConfi
 
   return (
     <Modal title={title} labelledById="confirm-title" onClose={busy ? () => {} : onCancel}>
-      <p className="text-sm text-slate-600">{message}</p>
+      {/* overflow-wrap: anywhere so a long unbroken company name wraps instead
+          of making the dialog scroll sideways. */}
+      <p className="text-sm [overflow-wrap:anywhere] text-slate-600">{message}</p>
       <div className="mt-6 flex justify-end gap-3">
         <button
           type="button"
