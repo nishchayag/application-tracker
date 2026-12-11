@@ -8,7 +8,10 @@ const TONE_STYLES = {
 
 /**
  * Provides toast notifications. Toasts auto-dismiss after 4s and are announced
- * via an aria-live region.
+ * via one polite aria-live region. It is deliberately not aria-atomic (that
+ * would re-read every visible toast when one is added), and the toasts carry
+ * no role of their own (role="status" is itself a live region, and nesting
+ * live regions can announce a message twice).
  */
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
@@ -44,12 +47,10 @@ export function ToastProvider({ children }) {
       <div
         className="pointer-events-none fixed right-4 bottom-4 left-4 z-[100] flex flex-col items-end gap-2 sm:left-auto"
         aria-live="polite"
-        aria-atomic="true"
       >
         {toasts.map((t) => (
           <div
             key={t.id}
-            role="status"
             className={`pointer-events-auto flex max-w-sm items-center gap-3 rounded-lg px-4 py-3 text-sm text-white shadow-lg ${TONE_STYLES[t.tone]}`}
           >
             <span className="min-w-0 [overflow-wrap:anywhere]">{t.message}</span>
